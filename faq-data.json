@@ -1,0 +1,57 @@
+{
+  "faqs": [
+    {
+      "id": 1,
+      "question": "What is React?",
+      "answer": "React is a JavaScript library for building user interfaces, particularly single-page applications. It's maintained by Facebook and a community of individual developers and companies. React allows developers to create reusable UI components and manage the state of their applications efficiently.",
+      "category": "General",
+      "tags": ["react", "javascript", "library"],
+      "createdAt": "2024-01-01T00:00:00.000Z",
+      "updatedAt": "2024-01-01T00:00:00.000Z"
+    },
+    {
+      "id": 2,
+      "question": "How do I install React?",
+      "answer": "You can install React using npm or yarn. The easiest way is to use Create React App: 'npx create-react-app my-app' or use Vite for a faster setup: 'npm create vite@latest my-app -- --template react'. After installation, navigate to your project folder and run 'npm start' or 'npm run dev'.",
+      "category": "Getting Started",
+      "tags": ["installation", "setup", "npm"],
+      "createdAt": "2024-01-01T00:00:00.000Z",
+      "updatedAt": "2024-01-01T00:00:00.000Z"
+    },
+    {
+      "id": 3,
+      "question": "What are React Hooks?",
+      "answer": "React Hooks are functions that let you use state and other React features in functional components. The most common hooks are useState (for managing state), useEffect (for side effects), useContext (for context), and useRef (for references). Hooks were introduced in React 16.8 and have become the standard way to write React components.",
+      "category": "Advanced",
+      "tags": ["hooks", "useState", "useEffect"],
+      "createdAt": "2024-01-01T00:00:00.000Z",
+      "updatedAt": "2024-01-01T00:00:00.000Z"
+    },
+    {
+      "id": 4,
+      "question": "How does the FAQ admin system work?",
+      "answer": "The FAQ admin system uses Google OAuth for authentication and GitHub integration for content management. Administrators can log in, edit FAQ content, and create pull requests to update the live content. All changes are version controlled through GitHub.",
+      "category": "System",
+      "tags": ["admin", "oauth", "github"],
+      "createdAt": "2024-01-01T00:00:00.000Z",
+      "updatedAt": "2024-01-01T00:00:00.000Z"
+    },
+    {
+      "id": 5,
+      "question": "Who can access the admin interface?",
+      "answer": "Only users whose email addresses are listed in the VITE_ADMIN_EMAILS environment variable can access the admin interface. These users must authenticate using Google OAuth and their email must match one of the configured admin emails.",
+      "category": "System",
+      "tags": ["admin", "access", "security"],
+      "createdAt": "2024-01-01T00:00:00.000Z",
+      "updatedAt": "2024-01-01T00:00:00.000Z"
+    }
+  ],
+  "categories": [
+    "General",
+    "Getting Started", 
+    "Advanced",
+    "System"
+  ],
+  "lastUpdated": "2024-01-01T00:00:00.000Z",
+  "version": "1.0.0"
+}

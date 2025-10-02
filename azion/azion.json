@@ -1,0 +1,57 @@
+{
+  "name": "azion-faq-test",
+  "bucket": "faq-test",
+  "preset": "react",
+  "env": "production",
+  "prefix": "20251002175613",
+  "not-first-run": true,
+  "function": [],
+  "application": {
+    "id": 1759439950,
+    "name": "__DEFAULT__"
+  },
+  "domain": {
+    "id": 0,
+    "name": "__DEFAULT__",
+    "domain_name": "",
+    "url": ""
+  },
+  "rt-purge": {
+    "purge_on_publish": true
+  },
+  "origin": null,
+  "rules-engine": {
+    "created": false,
+    "rules": [
+      {
+        "id": 480800,
+        "name": "Deliver Static Assets",
+        "phase": "request"
+      },
+      {
+        "id": 480801,
+        "name": "Redirect to index.html",
+        "phase": "request"
+      }
+    ]
+  },
+  "cache-settings": [],
+  "workloads": {
+    "id": 1759437424,
+    "name": "azion-faq-test",
+    "domains": ["faq.azion.app"],
+    "url": "https://egr2tnrkidy.map.azionedge.net",
+    "deployment_id": [
+      {
+        "id": 165485,
+        "name": "azion-faq-test"
+      }
+    ]
+  },
+  "connectors": [
+    {
+      "id": 544,
+      "name": "azion-faq-test"
+    }
+  ]
+}
