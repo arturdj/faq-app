@@ -1,17 +1,7 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import type { ReactNode } from 'react';
 import type { User } from '../types/faq';
-
-interface AuthContextType {
-  user: User | null;
-  isLoading: boolean;
-  login: () => Promise<void>;
-  logout: () => void;
-  isAuthenticated: boolean;
-  isAdmin: boolean;
-}
-
-const AuthContext = createContext<AuthContextType | undefined>(undefined);
+import { AuthContext, type AuthContextType } from './AuthContextDefinition';
 
 interface AuthProviderProps {
   children: ReactNode;
@@ -43,35 +33,55 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const login = async (): Promise<void> => {
     setIsLoading(true);
     try {
-      // Initialize Google OAuth
+      // Check if Google OAuth script is loaded
       if (!window.google) {
-        throw new Error('Google OAuth not loaded');
+        throw new Error('Google OAuth library not loaded. Please refresh the page and try again.');
+      }
+
+      // Validate client ID
+      const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
+      if (!clientId || clientId === 'your_actual_client_id_here.apps.googleusercontent.com') {
+        throw new Error('Google Client ID not configured. Please check your environment variables.');
       }
 
       const response = await new Promise<{ access_token: string }>((resolve, reject) => {
-        window.google.accounts.oauth2.initTokenClient({
-          client_id: import.meta.env.VITE_GOOGLE_CLIENT_ID,
-          scope: 'openid email profile',
-          callback: (response: { access_token?: string; error?: string }) => {
-            if (response.error) {
-              reject(response.error);
-            } else if (response.access_token) {
-              resolve({ access_token: response.access_token });
-            } else {
-              reject('No access token received');
-            }
-          },
-        }).requestAccessToken();
+        try {
+          window.google.accounts.oauth2.initTokenClient({
+            client_id: clientId,
+            scope: 'openid email profile',
+            callback: (response: { access_token?: string; error?: string }) => {
+              if (response.error) {
+                reject(new Error(`OAuth error: ${response.error}`));
+              } else if (response.access_token) {
+                resolve({ access_token: response.access_token });
+              } else {
+                reject(new Error('No access token received from Google'));
+              }
+            },
+          }).requestAccessToken();
+        } catch (error) {
+          reject(new Error(`Failed to initialize OAuth client: ${error}`));
+        }
       });
 
       // Get user info from Google
       const userInfoResponse = await fetch(
         `https://www.googleapis.com/oauth2/v2/userinfo?access_token=${response.access_token}`
       );
+      
+      if (!userInfoResponse.ok) {
+        throw new Error(`Failed to fetch user info: ${userInfoResponse.status} ${userInfoResponse.statusText}`);
+      }
+      
       const userInfo = await userInfoResponse.json();
+      
+      // Validate user info
+      if (!userInfo.email || !userInfo.name) {
+        throw new Error('Incomplete user information received from Google');
+      }
 
       // Check if user is admin (you can customize this logic)
-      const adminEmails = (import.meta.env.VITE_ADMIN_EMAILS || '').split(',');
+      const adminEmails = (import.meta.env.VITE_ADMIN_EMAILS || '').split(',').map((email: string) => email.trim());
       const isAdmin = adminEmails.includes(userInfo.email);
 
       const userData: User = {
@@ -85,6 +95,12 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       setUser(userData);
       localStorage.setItem('faq_user', JSON.stringify(userData));
       localStorage.setItem('faq_access_token', response.access_token);
+      
+      console.log('Login successful:', {
+        user: userData,
+        isAdmin: userData.isAdmin,
+        adminEmails: adminEmails
+      });
     } catch (error) {
       console.error('Login failed:', error);
       throw error;
@@ -111,13 +127,6 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };
 
-export const useAuth = (): AuthContextType => {
-  const context = useContext(AuthContext);
-  if (context === undefined) {
-    throw new Error('useAuth must be used within an AuthProvider');
-  }
-  return context;
-};
 
 // Extend Window interface for Google OAuth
 declare global {

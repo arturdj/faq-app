@@ -24,7 +24,7 @@ import {
   GitHub as GitHubIcon,
   Refresh as RefreshIcon,
 } from '@mui/icons-material';
-import { useAuth } from '../contexts/AuthContext';
+import { useAuth } from '../hooks/useAuth';
 import { githubService } from '../services/githubService';
 import type { FAQData, FAQItem } from '../types/faq';
 import FAQEditor from './FAQEditor';

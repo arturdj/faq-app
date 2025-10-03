@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Container,
   Paper,
@@ -9,21 +9,60 @@ import {
   CircularProgress,
 } from '@mui/material';
 import GoogleIcon from '@mui/icons-material/Google';
-import { useAuth } from '../contexts/AuthContext';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../hooks/useAuth';
 
 const Login: React.FC = () => {
-  const { login, isLoading } = useAuth();
+  const { login, isLoading, isAuthenticated, isAdmin } = useAuth();
   const [error, setError] = useState<string>('');
+  const navigate = useNavigate();
+
+  // Redirect authenticated users
+  useEffect(() => {
+    console.log('Login component auth state:', { isAuthenticated, isAdmin, isLoading });
+    
+    if (isAuthenticated && isAdmin) {
+      console.log('Redirecting admin user to /admin');
+      navigate('/admin');
+    } else if (isAuthenticated && !isAdmin) {
+      console.log('Redirecting regular user to /');
+      navigate('/');
+    }
+  }, [isAuthenticated, isAdmin, navigate, isLoading]);
 
   const handleGoogleLogin = async () => {
     try {
       setError('');
       await login();
     } catch (err) {
-      setError('Failed to sign in with Google. Please try again.');
+      const errorMessage = err instanceof Error ? err.message : 'Failed to sign in with Google. Please try again.';
+      setError(errorMessage);
       console.error('Login error:', err);
     }
   };
+
+  // Show loading state while checking authentication
+  if (isLoading) {
+    return (
+      <Container maxWidth="sm">
+        <Box
+          sx={{
+            minHeight: '100vh',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <CircularProgress />
+        </Box>
+      </Container>
+    );
+  }
+
+  // Don't show login form if already authenticated
+  if (isAuthenticated) {
+    return null;
+  }
 
   return (
     <Container maxWidth="sm">
